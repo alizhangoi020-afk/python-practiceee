@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python негіздері</title>
+<meta name="author" content="Жүніс Әліжан">
+
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Manrope:wght@600;700;800&display=swap">
+<style>
+/* Layout: sticky top bar with section chips; one section visible at a time; code is the recurring visual motif */
+:root{
+  --bg:#f2f5f4; --surface:#ffffff; --ink:#14201d; --muted:#586a65; --line:#d3dcd9;
+  --accent:#0f6b5c; --accent-ink:#ffffff; --accent-soft:#dcefea; --hi:#e8a317; --hi-soft:#fbefd0;
+  --code-bg:#14201d; --code-fg:#e4eee9; --code-dim:#8aa19a; --code-kw:#f0b43c; --code-str:#7fd6b8; --code-num:#9ec5ff;
+  --good:#1c7d45; --good-soft:#dbf0e3; --bad:#b83225; --bad-soft:#f8e0dc;
+  --font-head:'Manrope','Inter',system-ui,sans-serif; --font-body:'Inter',system-ui,sans-serif; --font-mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d1412; --surface:#151f1c; --ink:#e4eee9; --muted:#93a59f; --line:#2a3834;
+  --accent:#3fc4a8; --accent-ink:#06201a; --accent-soft:#17342d; --hi:#f0b43c; --hi-soft:#3a2f12;
+  --code-bg:#0a100e; --code-fg:#e4eee9; --code-dim:#6f8982; --code-kw:#f0b43c; --code-str:#7fd6b8; --code-num:#9ec5ff;
+  --good:#52c488; --good-soft:#143324; --bad:#f08577; --bad-soft:#3b1b17; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d1412; --surface:#151f1c; --ink:#e4eee9; --muted:#93a59f; --line:#2a3834;
+  --accent:#3fc4a8; --accent-ink:#06201a; --accent-soft:#17342d; --hi:#f0b43c; --hi-soft:#3a2f12;
+  --code-bg:#0a100e; --code-fg:#e4eee9; --code-dim:#6f8982; --code-kw:#f0b43c; --code-str:#7fd6b8; --code-num:#9ec5ff;
+  --good:#52c488; --good-soft:#143324; --bad:#f08577; --bad-soft:#3b1b17; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--font-body);padding-block:0 4rem;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+h1,h2,h3{font-family:var(--font-head);line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(2rem,6vw,3.4rem);font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(1.5rem,3.5vw,2rem);font-weight:800;letter-spacing:-.01em}
+h3{font-size:1.1rem;font-weight:700}
+p{margin:0}
+a{color:var(--accent)}
+.wrap{max-width:62rem;margin-inline:auto}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line);margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px)));padding-inline:max(16px,env(safe-area-inset-left,0px))}
+.top-in{max-width:62rem;margin-inline:auto;display:flex;align-items:center;gap:1rem;padding-block:.6rem}
+.brand{font:800 1.05rem var(--font-head);white-space:nowrap;display:flex;align-items:center;gap:.5rem}
+.brand i{font-style:normal;font-family:var(--font-mono);background:var(--code-bg);color:var(--code-kw);padding:.1rem .45rem;border-radius:4px;font-size:.85rem}
+nav{display:flex;gap:.35rem;overflow-x:auto;min-width:0;flex:1;scrollbar-width:thin;padding-bottom:2px}
+nav a{white-space:nowrap;text-decoration:none;color:var(--muted);font-size:.88rem;font-weight:500;padding:.35rem .7rem;border-radius:999px;border:1px solid transparent}
+nav a:hover{color:var(--ink)}
+nav a[aria-current="page"]{background:var(--accent);color:var(--accent-ink)}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+main{padding-block:2rem}
+.sec-head{display:flex;flex-direction:column;gap:.6rem;margin-bottom:1.5rem}
+.tags{display:flex;flex-wrap:wrap;gap:.4rem}
+.tag{font:600 .72rem var(--font-body);letter-spacing:.06em;text-transform:uppercase;padding:.2rem .55rem;border-radius:4px;background:var(--accent-soft);color:var(--accent)}
+.lead{color:var(--muted);max-width:44rem}
+.goal{border-left:4px solid var(--hi);background:var(--hi-soft);padding:.8rem 1rem;border-radius:0 6px 6px 0;max-width:46rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1.2rem}
+.grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(min(100%,16rem),1fr))}
+.stack{display:flex;flex-direction:column;gap:1rem}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.btn{font:600 .92rem var(--font-body);cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);padding:.55rem 1rem;border-radius:7px;text-decoration:none;display:inline-block}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+pre.code{background:var(--code-bg);color:var(--code-fg);font:400 .9rem/1.7 var(--font-mono);padding:1rem 1.1rem;border-radius:8px;overflow-x:auto;margin:0;tab-size:4}
+.k{color:var(--code-kw)}.s{color:var(--code-str)}.n{color:var(--code-num)}.c{color:var(--code-dim)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--accent-soft);color:var(--accent);padding:.05rem .35rem;border-radius:4px}
+input[type=text],input[type=url],textarea,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:.45rem .6rem;width:100%;min-width:0}
+textarea{min-height:6rem;resize:vertical}
+.fb{padding:.6rem .9rem;border-radius:6px;font-weight:500}
+.fb.ok{background:var(--good-soft);color:var(--good)}
+.fb.no{background:var(--bad-soft);color:var(--bad)}
+.fb.info{background:var(--accent-soft);color:var(--accent)}
+.muted{color:var(--muted)}
+.small{font-size:.85rem}
+/* home */
+.hero{display:grid;gap:2rem;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;padding-block:1rem 2.5rem}
+.hero .lead{margin-top:1rem;font-size:1.05rem}
+.hero pre.code{font-size:.85rem}
+.module{display:flex;flex-direction:column;gap:.6rem;text-decoration:none;color:inherit;transition:border-color .15s}
+.module:hover{border-color:var(--accent)}
+.module .num{font:700 .8rem var(--font-mono);color:var(--muted)}
+.plat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto;gap:.6rem;align-items:center;padding-block:.6rem;border-top:1px solid var(--line)}
+.plat:first-child{border-top:0}
+.plat b{font-weight:600}
+.plat .where{font-size:.8rem;color:var(--muted)}
+.plat .dot{width:.6rem;height:.6rem;border-radius:50%;background:var(--line);display:inline-block;margin-right:.4rem}
+.plat .dot.on{background:var(--good)}
+/* slides */
+.deck{display:flex;flex-direction:column;gap:.8rem}
+.slide{aspect-ratio:16/9;min-height:18rem;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:clamp(1rem,3vw,2.2rem);display:flex;flex-direction:column;gap:1rem;overflow:auto}
+.slide h3{font-size:clamp(1.3rem,3vw,2rem)}
+.slide ul{margin:0;padding-left:1.2rem;display:flex;flex-direction:column;gap:.35rem}
+.slide .cols{display:grid;gap:1rem;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+.dots{display:flex;gap:.4rem;flex-wrap:wrap}
+.dots button{width:.8rem;height:.8rem;border-radius:50%;border:1px solid var(--accent);background:transparent;padding:0;cursor:pointer}
+.dots button[aria-current="true"]{background:var(--accent)}
+/* worksheet */
+.ws{max-width:48rem;margin-inline:auto;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:clamp(1rem,4vw,2.5rem);display:flex;flex-direction:column;gap:1.4rem}
+.ws .blank{display:inline-block;width:8rem;padding:.1rem .4rem;border-radius:0;border:0;border-bottom:2px solid var(--accent);background:var(--accent-soft)}
+.ws ol{margin:0;padding-left:1.2rem;display:flex;flex-direction:column;gap:.7rem}
+details.prompt{border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+details.prompt summary{cursor:pointer;padding:.7rem 1rem;font-weight:600}
+details.prompt .in{padding:0 1rem 1rem;display:flex;flex-direction:column;gap:.7rem}
+/* h5p */
+.dnd{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr))}
+.zone{min-height:6.5rem;border:2px dashed var(--line);border-radius:8px;padding:.5rem;display:flex;flex-direction:column;gap:.4rem;align-items:stretch;background:var(--surface);cursor:pointer}
+.zone.over{border-color:var(--accent);background:var(--accent-soft)}
+.zone .zl{font:700 .85rem var(--font-mono);color:var(--accent)}
+.zone.right{border-style:solid;border-color:var(--good)}
+.zone.wrong{border-style:solid;border-color:var(--bad)}
+.chipbank{display:flex;flex-wrap:wrap;gap:.5rem;min-height:3rem;padding:.7rem;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.piece{font:600 .9rem var(--font-mono);background:var(--code-bg);color:var(--code-fg);padding:.4rem .7rem;border-radius:6px;cursor:grab;border:2px solid transparent;user-select:none}
+.piece.sel{border-color:var(--hi)}
+/* poster */
+.poster{background:var(--code-bg);color:var(--code-fg);border-radius:12px;padding:clamp(1rem,3vw,2rem);display:grid;gap:1.5rem;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+.poster h3{color:var(--code-kw)}
+.pline{display:block;width:100%;text-align:left;background:transparent;border:0;color:inherit;font:400 .92rem/1.8 var(--font-mono);padding:.05rem .5rem;border-radius:4px;cursor:pointer;white-space:pre}
+.pline:hover{background:rgba(255,255,255,.08)}
+.pline.on{background:var(--hi);color:#14201d}
+.pbox{background:rgba(255,255,255,.07);border-radius:8px;padding:1rem;min-height:9rem}
+.pbox b{color:var(--code-kw)}
+.pcode{overflow-x:auto}
+/* info */
+.tiles{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr))}
+.tile{text-align:left;cursor:pointer;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1rem;color:var(--ink);font:inherit;display:flex;flex-direction:column;gap:.5rem}
+.tile[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.tile .big{font:700 1.5rem var(--font-mono);color:var(--accent)}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem}
+.cmp .card h3{margin-bottom:.5rem}
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;padding:.5rem .7rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+td.num,th.num{font-variant-numeric:tabular-nums}
+/* quiz */
+.opt{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:.7rem .9rem;cursor:pointer}
+.opt:hover:not([disabled]){border-color:var(--accent)}
+.opt.right{background:var(--good-soft);border-color:var(--good)}
+.opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.bar{height:.5rem;background:var(--line);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);transition:width .3s}
+/* lesson */
+.player{background:var(--code-bg);color:var(--code-fg);border-radius:12px;overflow:hidden}
+.screen{padding:clamp(1rem,3vw,2rem);min-height:13rem;display:flex;flex-direction:column;gap:1rem;justify-content:center}
+.cap{font-size:1.1rem;font-family:var(--font-head);font-weight:600;max-width:36rem}
+.timeline{position:relative;height:.7rem;background:rgba(255,255,255,.15);margin:0 1rem}
+.timeline>i{position:absolute;inset:0 auto 0 0;background:var(--code-str);display:block}
+.timeline>b{position:absolute;top:-4px;width:6px;height:calc(100% + 8px);background:var(--code-kw);border-radius:2px}
+.ctrl{display:flex;align-items:center;gap:.8rem;padding:.8rem 1rem;font:500 .85rem var(--font-mono)}
+.ctrl .btn{background:var(--code-kw);color:#14201d;border-color:var(--code-kw)}
+.qbox{background:var(--surface);color:var(--ink);border-radius:10px;padding:1rem;display:flex;flex-direction:column;gap:.6rem}
+.tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}
+.tabs button{font:600 .9rem var(--font-body);cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:.45rem .9rem;border-radius:999px}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stat{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr))}
+.stat div{background:var(--bg);border-radius:8px;padding:.7rem}
+.stat b{display:block;font:700 1.5rem var(--font-mono);font-variant-numeric:tabular-nums}
+.check{display:flex;gap:.6rem;align-items:flex-start;padding:.5rem 0;border-top:1px solid var(--line)}
+.check input{margin-top:.35rem;width:1.1rem;height:1.1rem;accent-color:var(--accent)}
+ol.steps{padding-left:1.2rem;display:flex;flex-direction:column;gap:.5rem;margin:0}
+footer{margin-top:3rem;color:var(--muted);font-size:.85rem}
+.author{margin-top:3rem;display:flex;gap:1rem;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1rem 1.2rem}
+.author .ava{flex:none;width:3rem;height:3rem;border-radius:50%;background:var(--accent);color:var(--accent-ink);font:800 1.2rem var(--font-head);display:flex;align-items:center;justify-content:center}
+.author .who{min-width:0}
+.author .who b{display:block;font:700 1.05rem var(--font-head)}
+.author .who span{display:block;color:var(--muted);font-size:.88rem;overflow-wrap:anywhere}
+@media (max-width:42rem){
+  .hero,.poster,.slide .cols,.cmp{grid-template-columns:minmax(0,1fr)}
+  .plat{grid-template-columns:minmax(0,1fr)}
+  .slide{aspect-ratio:auto}
+  .brand span{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---------- оқушыны тіркеу терезесі мен прогресс ---------- */
+.gate{position:fixed;inset:0;z-index:100;background:rgba(10,18,16,.72);display:flex;align-items:center;justify-content:center;padding:1rem}
+.gate-box{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:1.4rem;max-width:26rem;width:100%;display:grid;gap:.8rem}
+.gate-box h2{margin:0;font:700 1.25rem var(--font-head)}
+.gate-box label{font-weight:600;font-size:.9rem;display:block;margin-bottom:.25rem}
+.gate-err{color:var(--bad);font-size:.88rem;min-height:1.1em}
+.me{margin-left:auto;display:flex;align-items:center;gap:.5rem;font-size:.82rem;color:var(--muted);white-space:nowrap}
+.me b{color:var(--ink);font-weight:600;max-width:9rem;overflow:hidden;text-overflow:ellipsis}
+.me .pr{background:var(--accent-soft);color:var(--accent);padding:.15rem .55rem;border-radius:999px;font-weight:600}
+.me button{font:inherit;background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;padding:0}
+@media(max-width:640px){.me b{display:none}}
+</style>
+
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <div class="brand"><i>py</i><span>Python негіздері</span></div>
+  <nav id="nav" aria-label="Бөлімдер"></nav>
+  <div class="me" id="me"></div>
+</div></header>
+<div class="wrap"><main id="view" tabindex="-1"></main>
+<div class="wrap-author" id="author"></div>
+<footer>Оқу жобасы: Python негіздері. Бір тақырып бірнеше цифрлық платформада жасалған. Нәтижелер осы браузерде сақталады, ал кіру мен бөлімдердің орындалуы оқытушыға жіберіледі.</footer></div>
+
+<script>
+/* ---------- АВТОР: осы деректерді өзгертіңіз ---------- */
+var AUTHOR={
+  name:'Жүніс Әліжан',
+  role:'Автор және әзірлеуші',
+  group:'МИ-2401 тобы',
+  org:'Шәкәрім университеті',
+  year:'2026',
+  contact:''                     // қаласаңыз: email немесе Telegram, мысалы '@username'
+};
+function renderAuthor(){
+  var a=AUTHOR;var ini=(a.name||'?').trim().charAt(0).toUpperCase();
+  var parts=[a.role,a.group,a.org].filter(Boolean).map(esc).join(' · ');
+  document.getElementById('author').innerHTML='<div class="author wrap"><div class="ava" aria-hidden="true">'+esc(ini)+'</div><div class="who"><b>'+esc(a.name)+'</b><span>'+parts+'</span>'+(a.contact?'<span>'+esc(a.contact)+'</span>':'')+'<span>© '+esc(a.year)+'. Жоба авторы: '+esc(a.name)+'</span></div></div>';
+}
+/* ---------- Дайын платформа сілтемелері: нөмірі PLATFORMS тізіміндегі реті (0-ден бастап) ---------- */
+var DEFAULT_LINKS={
+  3:'https://app.lumi.education/run/aYvZyN',  // Lumi / H5P
+  5:'https://my.visme.co/view/q370537g-python-negizderi',  // Visme: Python негіздері
+  6:'https://www.educaplay.com/game/31785760-python.html',  // Educaplay: Python
+  4:'https://view.genially.com/6b1429a887dc764854f0fa90',  // Genially: Python бағдарламалау тілінің негіздері
+  10:'https://docs.google.com/forms/d/e/1FAIpQLSc-c5x_1UhLR0SNPfpT_MB0WuDrMNDvPMAdp-8Ncukgl89HMg/viewform'  // Google Forms
+};
+function getLinks(){var l=store('links')||{};var o={};var k;for(k in DEFAULT_LINKS)o[k]=DEFAULT_LINKS[k];for(k in l)o[k]=l[k];return o}
+/* ---------- helpers ---------- */
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+function store(k,v){try{if(v===undefined){var x=localStorage.getItem('py:'+k);return x?JSON.parse(x):null}localStorage.setItem('py:'+k,JSON.stringify(v))}catch(e){return null}}
+function copyText(t,btn){
+  var done=function(){if(btn){var o=btn.textContent;btn.textContent='Көшірілді';setTimeout(function(){btn.textContent=o},1400)}};
+  var fallback=function(){var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){}ta.remove()};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,fallback)}else fallback();
+}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function head(tags,title,lead,goal){
+  return '<div class="sec-head"><div class="tags">'+tags.map(function(t){return '<span class="tag">'+t+'</span>'}).join('')+'</div><h2>'+title+'</h2>'+(lead?'<p class="lead">'+lead+'</p>':'')+(goal?'<p class="goal"><b>Оқу мақсаты.</b> '+goal+'</p>':'')+'</div>';
+}
+
+/* ---------- data ---------- */
+var VIEWS=[
+ ['home','Басты бет'],['poster','Python-ға кіріспе'],['info','Инфографика'],['h5p','Drag and Drop'],
+ ['sheet','Жұмыс парағы'],['quiz','Викторина'],['forms','Тест']
+];
+var PLATFORMS=[
+ ['Word + Canva','Жұмыс парағы','sheet'],
+ ['Генеративті ЖИ','Жұмыс парағы мен сұрақтардың мазмұны','sheet'],
+ ['Lumi / H5P','Drag and Drop тапсырмасы','h5p'],
+ ['Genially','Интерактивті плакат','poster'],
+ ['Visme','Интерактивті инфографика','info'],
+ ['Educaplay','Викторина','quiz'],
+ ['Google Forms','Бақылау тесті','forms'],
+ ['Google Sheets + Apps Script','Нәтижені автоматты есептеу','forms'],
+ ['Google Docs','Жиынтық есеп','forms'],
+ ['Google Sites / Wix','Оқу сайтының беті','publish'],
+ ['CodePen / GitHub Pages','Сайтты жариялау','publish']
+];
+var MODULES=[
+ ['poster','Python-ға кіріспе','Python тіліне шолу. Код жолын басып, түсіндірме алыңыз.','Genially'],
+ ['info','Инфографика','Типтер мен for / while салыстыруы.','Visme'],
+ ['h5p','Drag and Drop','Мәндерді деректер типтеріне сүйреу.','Lumi / H5P'],
+ ['sheet','Жұмыс парағы','Толтыру, қате табу және жазу тапсырмалары.','Word · Canva · ЖИ'],
+ ['quiz','Викторина','6 сұрақ, лезде кері байланыс.','Educaplay'],
+ ['forms','Тест','Python негіздері бойынша 10 сұрақтан тұратын бақылау тесті.','Google Forms'],
+];
+
+/* ---------- router ---------- */
+function buildNav(cur){
+  $('#nav').innerHTML=VIEWS.map(function(v){return '<a href="#'+v[0]+'"'+(v[0]===cur?' aria-current="page"':'')+'>'+v[1]+'</a>'}).join('');
+  var a=$('#nav a[aria-current]');if(a&&a.scrollIntoView){try{a.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}}
+}
+function route(){
+  var id=(location.hash||'#home').slice(1);
+  if(!R[id])id='home';
+  buildNav(id);
+  var v=$('#view');v.innerHTML='';
+  R[id](v);
+  window.scrollTo(0,0);
+  onView(id);
+}
+var R={};
+
+/* ---------- HOME ---------- */
+R.home=function(v){
+  var links=getLinks();
+  v.innerHTML=
+  '<section class="hero"><div><div class="tags"><span class="tag">Оқу жобасы</span><span class="tag">6 бөлім</span></div>'+
+  '<h1 style="margin-top:1rem">Python негіздері</h1>'+
+    '<p class="goal" style="margin-top:1.2rem"><b>Оқу мақсаты.</b> Модульден кейін білім алушы айнымалы, деректер типі, шарт пен циклді қолданып, 10 жолға дейінгі қарапайым бағдарлама жаза алуы тиіс.</p>'+
+  '<div class="row" style="margin-top:1.2rem"><a class="btn" href="#poster">Сабақты бастау</a><a class="btn ghost" href="#quiz">Тікелей викторина</a></div></div>'+
+  '<pre class="code" aria-label="Мысал бағдарлама"><span class="c"># 10 жолға дейінгі бағдарлама</span>\n<span class="k">name</span> = <span class="k">input</span>(<span class="s">"Атың кім? "</span>)\n<span class="k">total</span> = <span class="n">0</span>\n<span class="k">for</span> i <span class="k">in</span> <span class="k">range</span>(<span class="n">1</span>, <span class="n">6</span>):\n    total = total + i\n<span class="k">if</span> total &gt; <span class="n">10</span>:\n    <span class="k">print</span>(name, <span class="s">"жинады"</span>, total)\n<span class="k">else</span>:\n    <span class="k">print</span>(<span class="s">"Тағы жаттық"</span>)</pre></section>'+
+  '<h2 style="margin-bottom:1rem">Бөлімдер</h2><div class="grid">'+
+  MODULES.map(function(m,i){return '<a class="card module" href="#'+m[0]+'"><span class="num">'+(i+1<10?'0':'')+(i+1)+'</span><h3>'+m[1]+'</h3><p class="muted small">'+m[2]+'</p><div class="tags"><span class="tag">'+m[3]+'</span></div></a>'}).join('')+'</div>'+
+  '';
+};
+
+/* ---------- SHEET ---------- */
+R.sheet=function(v){
+  var prompts=[
+   ['Жұмыс парағының мәтіні','9-сынып оқушылары үшін «Python: айнымалылар және деректер типтері» тақырыбында жұмыс парағының мазмұнын дайында. Құрамы: қысқаша теория (5 сөйлем), бос орынды толтыру тапсырмасы (4 жол), қатесін табу тапсырмасы (2 код үзіндісі), өз бетімен жазу тапсырмасы. Тіл: қазақша, түсінікті, қысқа.'],
+   ['Викторина сұрақтары','Python негіздері бойынша 10 сұрақ жаз. Әр сұрақта 4 жауап нұсқасы және 1 дұрыс жауап болсын. Сұрақтар: айнымалы, int/float/str/bool, print/input, if, for/while. Әр дұрыс жауапқа бір сөйлемдік түсіндірме қос. Қазақша.']
+  ];
+  v.innerHTML=head(['Word','Canva','Генеративті ЖИ'],'Жұмыс парағы','Толтыруға, тексеруге және өз жауабыңды жазуға болатын парақ. Тексеру батырмасы жауаптарды бірден бағалайды.')+
+  '<div class="stack"><article class="ws"><div><div class="muted small">Python негіздері · 1-жұмыс парағы</div><h3 style="font-size:1.4rem;margin-top:.3rem">Айнымалылар және типтер</h3></div>'+
+  '<div><h3>1-тапсырма. Бос орынды толтырыңыз</h3><ol style="margin-top:.7rem">'+
+   '<li>Мәнге берілген атты <input class="blank" id="b1" type="text" aria-label="1-бос орын"> деп атайды.</li>'+
+   '<li><code>3.14</code> мәнінің типі: <input class="blank" id="b2" type="text" aria-label="2-бос орын"></li>'+
+   '<li>Экранға мәтін шығаратын функция: <input class="blank" id="b3" type="text" aria-label="3-бос орын"></li>'+
+   '<li><code>"сәлем"</code> мәнінің типі: <input class="blank" id="b4" type="text" aria-label="4-бос орын"></li></ol></div>'+
+  '<div><h3>2-тапсырма. Қатесін табыңыз</h3><pre class="code" style="margin:.7rem 0"><span class="k">if</span> x &gt; <span class="n">5</span>\n    <span class="k">print</span>(<span class="s">"Үлкен"</span>)</pre><label class="small muted" for="e1">Қате қай жерде?</label><select id="e1"><option value="">Таңдаңыз</option><option value="a">if жолының соңында қос нүкте жоқ</option><option value="b">print жазылуы дұрыс емес</option><option value="c">5 саны жазылмайды</option></select></div>'+
+  '<div><h3>3-тапсырма. Өзіңіз жазыңыз</h3><p class="muted" style="margin:.5rem 0">Пайдаланушыдан жасын сұрап, 18-ден үлкен болса «Рұқсат», әйтпесе «Рұқсат жоқ» шығаратын бағдарлама жазыңыз.</p><textarea id="w3" aria-label="3-тапсырма жауабы" placeholder="Кодты осында жазыңыз"></textarea></div>'+
+  '<div class="row"><button class="btn" id="chk">Тексеру</button><button class="btn ghost" id="rst">Тазалау</button></div><div id="wsres"></div></article>'+
+  '<h3 style="margin-top:1rem">Мазмұнды жасанды интеллектпен дайындау</h3><p class="muted small">Промптты көшіріп, кез келген мәтіндік ЖИ-сервисіне қойыңыз. Нәтижені міндетті түрде тексеріп, Word-ке немесе Canva-ға көшіріңіз.</p>'+
+  prompts.map(function(p,i){return '<details class="prompt"><summary>'+p[0]+'</summary><div class="in"><p class="small" id="pt'+i+'">'+esc(p[1])+'</p><div><button class="btn ghost" data-cp="'+i+'">Көшіру</button></div></div></details>'}).join('')+'</div>';
+  $$('[data-cp]').forEach(function(b){b.onclick=function(){copyText(prompts[+b.dataset.cp][1],b)}});
+  var ans={b1:['айнымалы'],b2:['float'],b3:['print','print()'],b4:['str']};
+  var saved=store('sheet')||{};
+  ['b1','b2','b3','b4','e1','w3'].forEach(function(id){if(saved[id])$('#'+id).value=saved[id];$('#'+id).addEventListener('input',function(){var s=store('sheet')||{};s[id]=$('#'+id).value;store('sheet',s)})});
+  $('#chk').onclick=function(){
+    var sc=0;
+    Object.keys(ans).forEach(function(k){var val=$('#'+k).value.trim().toLowerCase();var ok=ans[k].indexOf(val)>-1;if(ok)sc++;$('#'+k).style.background=val?(ok?'var(--good-soft)':'var(--bad-soft)'):'';});
+    if($('#e1').value==='a')sc++;
+    var w=$('#w3').value;var okw=/input/.test(w)&&/if/.test(w)&&/18/.test(w)&&/else/.test(w);
+    if(okw)sc++;
+    track('жұмыс парағы: тексерді',sc+' / 6');
+    $('#wsres').innerHTML='<div class="fb '+(sc>=5?'ok':'info')+'">Нәтиже: '+sc+' / 6. '+(okw?'3-тапсырмада input, if, else және 18 бар.':'3-тапсырмада input, if, else және 18 саны болуы керек.')+'</div>';
+  };
+  $('#rst').onclick=function(){store('sheet',{});route()};
+};
+
+/* ---------- H5P (Lumi) ---------- */
+R.h5p=function(v){
+  var ll=getLinks()[3];
+  v.innerHTML=head(['Lumi','H5P'],'Drag and Drop','Lumi платформасында жасалған интерактивті тапсырма. Мәндерді дұрыс типтерге сүйреп апарыңыз.','Python мәнінің деректер типін анықтау.')+
+  (ll&&/^https:\/\/app\.lumi\.education\/run\//.test(ll)?
+  '<div class="stack"><div class="row"><a class="btn" target="_blank" rel="noopener" href="'+esc(ll)+'">Жаңа бетте ашу</a></div>'+
+  '<iframe title="Lumi: интерактивті тапсырма" src="'+esc(ll)+'" allowfullscreen style="width:100%;height:80vh;min-height:520px;border:1px solid var(--line);border-radius:10px;background:var(--surface)"></iframe>'+
+  '<p class="muted small">Тапсырма көрінбесе, «Жаңа бетте ашу» батырмасын басыңыз.</p></div>'
+  :'<div class="card"><p class="muted">Lumi тапсырмасының сілтемесі қосылмаған.</p></div>');
+};
+
+/* ---------- POSTER (Genially) ---------- */
+R.poster=function(v){
+  var lines=[
+   ['name = input("Атың кім? ")','<b>Айнымалы және input.</b> Пайдаланушы жазған мәтін <code>name</code> айнымалысында сақталады. input әрқашан str қайтарады.'],
+   ['total = 0','<b>Санауыш.</b> Жиынтықты сақтайтын айнымалы нөлден басталады. Тип: int.'],
+   ['for i in range(1, 6):','<b>for циклі.</b> <code>range(1, 6)</code> 1, 2, 3, 4, 5 сандарын береді. 6 кірмейді.'],
+   ['    total = total + i','<b>Цикл денесі.</b> Төрт бос орын шегініс бұл жол цикл ішінде екенін көрсетеді. Нәтиже: 1+2+3+4+5 = 15.'],
+   ['if total > 10:','<b>Шарт.</b> 15 саны 10-нан үлкен, сондықтан if ішкі блогы орындалады.'],
+   ['    print(name, "жинады", total)','<b>Шығару.</b> print аттары мен санды бір жолға шығарады.'],
+   ['else:','<b>Балама жол.</b> Шарт жалған болғанда ғана орындалады. Бұл жолы орындалмайды.']
+  ];
+  var cur=0,page=1;
+  v.innerHTML=head(['Genially','Window','Tooltip','Go to page'],'Python-ға кіріспе','Python тілімен танысу бөлімі. Код жолын басып, түсіндірме терезесін ашыңыз, «Нәтиже» бетіне өтіп бағдарламаның шығысын көріңіз.')+
+  '<div class="poster"><div><div class="row" style="margin-bottom:.8rem"><button class="btn" id="pg1">1. Бағдарлама</button><button class="btn ghost" id="pg2" style="color:var(--code-str);border-color:var(--code-str)">2. Нәтиже</button></div><div id="pbody" class="pcode"></div></div><div><h3 id="pt">Жолды таңдаңыз</h3><div class="pbox" id="pb" aria-live="polite" style="margin-top:.6rem"></div></div></div>';
+  function draw(){
+    if(page===1){
+      $('#pbody').innerHTML=lines.map(function(l,i){return '<button class="pline'+(i===cur?' on':'')+'" data-i="'+i+'">'+esc(l[0])+'</button>'}).join('');
+      $('#pt').textContent='Жол '+(cur+1)+' / '+lines.length;
+      $('#pb').innerHTML=lines[cur][1];
+      $$('.pline').forEach(function(b){b.onclick=function(){cur=+b.dataset.i;draw()}});
+    }else{
+      $('#pbody').innerHTML='<pre class="pcode" style="margin:0;font:400 .92rem/1.8 var(--font-mono)">Атың кім? <span style="color:var(--code-kw)">Айдар</span>\nАйдар жинады 15</pre>';
+      $('#pt').textContent='Нәтиже';
+      $('#pb').innerHTML='<b>Қалай есептелді.</b><br>i = 1, 2, 3, 4, 5 болғанда total мәні 1, 3, 6, 10, 15 болып өседі. 15 &gt; 10, сондықтан print орындалады. «Айдар» мәнін пайдаланушы енгізді.';
+    }
+    $('#pg1').className=page===1?'btn':'btn ghost';$('#pg2').className=page===2?'btn':'btn ghost';
+    $('#pg1').style.cssText=page===1?'':'color:var(--code-str);border-color:var(--code-str)';
+    $('#pg2').style.cssText=page===2?'':'color:var(--code-str);border-color:var(--code-str)';
+  }
+  $('#pg1').onclick=function(){page=1;draw()};$('#pg2').onclick=function(){page=2;draw()};
+  draw();
+  var gl=getLinks()[4];
+  if(gl&&/^https:\/\/view\.genially\.com\//.test(gl)){
+    var bar=document.createElement('div');bar.className='card stack';bar.style.marginBottom='1rem';
+    bar.innerHTML='<p><b>Сіздің Genially жұмысыңыз:</b> «Python бағдарламалау тілінің негіздері».</p><div class="row"><a class="btn" target="_blank" rel="noopener" href="'+esc(gl)+'">Genially-де ашу</a><button class="btn ghost" id="gtog" type="button">Бет ішінде ендіру</button></div><div id="gfr" hidden></div><p class="muted small">Ендіру өз хостингіңізде (GitHub Pages және т.б.) жұмыс істейді. Claude-тағы алдын ала қарауда басқа сайттар бұғатталған, онда «Genially-де ашу» батырмасын қолданыңыз. Төменде сайттың өз плакаты көрсетіліп тұр.</p>';
+    var p0=$('.poster');p0.parentNode.insertBefore(bar,p0);
+    var on=false;
+    $('#gtog').onclick=function(){
+      on=!on;$('#gfr').hidden=!on;p0.hidden=on;$('#gtog').textContent=on?'Сайт ішіндегі плакат':'Бет ішінде ендіру';
+      if(on&&!$('#gfr').innerHTML)$('#gfr').innerHTML='<div style="position:relative;padding-bottom:56.25%;height:0"><iframe title="Python бағдарламалау тілінің негіздері" src="'+esc(gl)+'" style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:10px" allowfullscreen loading="lazy"></iframe></div>';
+    };
+  }
+};
+
+/* ---------- INFO (Visme) ---------- */
+R.info=function(v){
+  var T=[
+   ['int','42','Бүтін сан','Санау, жас, нөмір. Арифметика: +, -, *, //, %.','age = 17'],
+   ['float','3.14','Бөлшек сан','Өлшем, баға, орташа мән. Нүкте арқылы жазылады.','price = 9.5'],
+   ['str','"сәлем"','Мәтін','Тырнақ ішіндегі кез келген таңба тізбегі. + мәтінді жалғайды.','name = "Айдар"'],
+   ['bool','True','Логикалық мән','Тек екі мән: True және False. Шарттарда қолданылады.','ok = age &gt; 16'],
+   ['list','[1, 2]','Тізім','Көп мән бір атпен. Нөмірі нөлден басталады: a[0].','a = [1, 2, 3]']
+  ];
+  var sel=0;
+  v.innerHTML=head(['Visme','Hotspot','Pop-up'],'Инфографика: типтер және циклдер','Типтің карточкасын басып, толық түсіндірме мен код мысалын ашыңыз.')+
+  '<div class="stack"><div class="tiles" id="tl"></div><div class="card" id="tp" aria-live="polite"></div>'+
+  '<h3 style="margin-top:1rem">for және while салыстыруы</h3>'+
+  '<div class="cmp"><div class="card"><h3><code>for</code></h3><p class="muted small" style="margin-bottom:.6rem">Қайталау саны алдын ала белгілі</p><pre class="code"><span class="k">for</span> i <span class="k">in</span> <span class="k">range</span>(<span class="n">5</span>):\n    <span class="k">print</span>(i)</pre></div>'+
+  '<div class="card"><h3><code>while</code></h3><p class="muted small" style="margin-bottom:.6rem">Шарт орындалғанша қайталайды</p><pre class="code">n = <span class="n">5</span>\n<span class="k">while</span> n &gt; <span class="n">0</span>:\n    n = n - <span class="n">1</span></pre></div></div>'+
+  '<div class="card table-wrap"><table><thead><tr><th>Белгі</th><th><code>for</code></th><th><code>while</code></th></tr></thead><tbody>'+
+  '<tr><td>Қашан қолданамыз</td><td>Сан немесе тізім бойынша өтуге</td><td>Күту, тексеру, белгісіз қайталау саны</td></tr>'+
+  '<tr><td>Санауыш</td><td>Автоматты өзгереді</td><td>Қолмен өзгерту керек</td></tr>'+
+  '<tr><td>Негізгі қауіп</td><td>range шекарасын қателесу</td><td>Шексіз цикл</td></tr></tbody></table></div></div>';
+  function draw(){
+    $('#tl').innerHTML=T.map(function(t,i){return '<button class="tile" aria-pressed="'+(i===sel)+'" data-i="'+i+'"><span class="big">'+t[0]+'</span><span class="muted small">'+t[1]+'</span></button>'}).join('');
+    var t=T[sel];
+    $('#tp').innerHTML='<div class="row" style="align-items:flex-start;gap:1.5rem"><div style="flex:1 1 16rem;min-width:0"><h3>'+t[2]+' <code>'+t[0]+'</code></h3><p style="margin-top:.4rem">'+t[3]+'</p></div><pre class="code" style="flex:1 1 12rem;min-width:0">'+t[4]+'</pre></div>';
+    $$('.tile').forEach(function(b){b.onclick=function(){sel=+b.dataset.i;draw()}});
+  }
+  draw();
+  var vl=getLinks()[5];
+  if(vl&&/^https:\/\/[a-z0-9.-]*visme\.co\//.test(vl)){
+    var bar=document.createElement('div');bar.className='card stack';bar.style.marginBottom='1rem';
+    bar.innerHTML='<p><b>Сіздің Visme жұмысыңыз:</b> «Python негіздері».</p><div class="row"><a class="btn" target="_blank" rel="noopener" href="'+esc(vl)+'">Visme-де ашу</a><button class="btn ghost" id="vtog" type="button">Бет ішінде ендіру</button></div><div id="vfr" hidden></div><p class="muted small">Ендіру өз хостингіңізде (GitHub Pages және т.б.) жұмыс істейді. Claude-тағы алдын ала қарауда басқа сайттар бұғатталған, онда «Visme-де ашу» батырмасын қолданыңыз. Төменде сайттың өз инфографикасы көрсетіліп тұр.</p>';
+    var s0=$('.stack',v);s0.parentNode.insertBefore(bar,s0);
+    var von=false;
+    $('#vtog').onclick=function(){
+      von=!von;$('#vfr').hidden=!von;s0.hidden=von;$('#vtog').textContent=von?'Сайт ішіндегі инфографика':'Бет ішінде ендіру';
+      if(von&&!$('#vfr').innerHTML)$('#vfr').innerHTML='<div style="position:relative;padding-bottom:70%;height:0;min-height:480px"><iframe title="Visme: Python негіздері" src="'+esc(vl)+'" allowfullscreen loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:10px;background:var(--surface)"></iframe></div>';
+    };
+  }
+};
+
+/* ---------- QUIZ (Educaplay) ---------- */
+R.quiz=function(v){
+  var el6=getLinks()[6];
+  v.innerHTML=head(['Educaplay','Quiz'],'Викторина','Educaplay платформасында жасалған викторина.')+
+  (el6&&/^https:\/\/www\.educaplay\.com\/game\//.test(el6)?
+  '<div class="stack"><div class="row"><a class="btn" target="_blank" rel="noopener" href="'+esc(el6)+'">Жаңа бетте ашу</a></div>'+
+  '<iframe title="Educaplay: Python" src="'+esc(el6)+'" allow="fullscreen; autoplay" allowfullscreen style="width:100%;height:690px;max-width:100%;border:1px solid var(--line);border-radius:10px;background:var(--surface)"></iframe>'+
+  '<p class="muted small">Викторина көрінбесе, «Жаңа бетте ашу» батырмасын басыңыз.</p></div>'
+  :'<div class="card"><p class="muted">Educaplay викторинасының сілтемесі қосылмаған.</p></div>');
+};
+
+/* ---------- FORMS / SHEETS / SCRIPT / DOCS ---------- */
+var FQ=[
+ ['Python-да айнымалыға мән беру үшін қандай белгі қолданылады?',['==','=','!=','=>'],1],
+ ['Қай айнымалы аты дұрыс жазылған?',['1user','user name','user_name','user-name'],2],
+ ['<code>type(3.14)</code> нені шығарады?',['int','str','float','bool'],2],
+ ['<code>input()</code> әдепкіде қандай тип қайтарады?',['int','float','bool','str'],3],
+ ['<code>"5" + "3"</code> нәтижесі қандай?',['8','"53"','Қате (Error)'],1],
+ ['Тек True немесе False қабылдайтын тип қалай аталады?',['int','list','str','bool'],3],
+ ['<code>if x &gt; 5</code> жолынан кейін <code>print("Үлкен")</code> тұр. Кодтағы қате не?',['if жолының соңында қос нүкте жоқ','print бас әріппен жазылған','Шарт жақшада тұр','Сандарды салыстыруға болмайды'],0],
+ ['<code>range(1, 6)</code> қандай тізбек береді?',['1–6','0–5','1–5','2–5'],2],
+ ['<code>for i in range(3): print(i)</code> нені шығарады?',['1 2 3','0 1 2','0 1 2 3','3'],1],
+ ['while шексіз циклінің жиі себебі қандай?',['Циклде print() жоқ','Шарттағы айнымалы өзгермейді','range() қолданылмайды','Айнымалыға нөл берілген'],1]
+];
+R.forms=function(v){
+  var fl=getLinks()[10];
+  var real=fl&&/^https:\/\/docs\.google\.com\/forms\//.test(fl);
+  var embedded=false;
+  v.innerHTML=head(['Google Forms'],'Тест','Python негіздері бойынша бақылау тесті.')+'<div id="fp"></div>';
+  function draw(){
+    var el=$('#fp');
+    if(real&&embedded){
+      var src=fl.replace(/[?#].*$/,'')+'?embedded=true';
+      el.innerHTML='<div class="stack"><div class="row"><a class="btn" target="_blank" rel="noopener" href="'+esc(fl)+'">Google Forms-та ашу</a><button class="btn ghost" id="fmock" type="button">Сайт ішіндегі тест</button></div>'+
+      '<iframe src="'+esc(src)+'" title="Google Forms: Python тесті" style="width:100%;height:80vh;min-height:520px;border:1px solid var(--line);border-radius:10px;background:var(--surface)">Жүктелуде...</iframe>'+
+      '<p class="muted small">Форма көрінбесе, жоғарыдағы батырманы басыңыз.</p></div>';
+      $('#fmock').onclick=function(){embedded=false;draw()};
+      return;
+    }
+    el.innerHTML=(real?'<div class="card stack" style="margin-bottom:1rem;max-width:40rem"><p><b>Сіздің Google Forms тестіңіз</b> (10 сұрақ). Төмендегі тест сол форманың сұрақтарымен жұмыс істейді.</p><div class="row"><a class="btn" target="_blank" rel="noopener" href="'+esc(fl)+'">Google Forms-та ашу</a><button class="btn ghost" id="freal" type="button">Бет ішінде ендіру</button></div><p class="muted small">Басқа сайттарды ендіру кейбір орталарда (мысалы, Claude-тағы алдын ала қарауда) бұғатталған. Ондай жағдайда «Google Forms-та ашу» батырмасын қолданыңыз.</p></div>':'')+
+    '<form class="card stack" id="ff" style="max-width:40rem" novalidate><div><label for="fn"><b>Аты-жөні</b></label><input type="text" id="fn" autocomplete="off" placeholder="Мысалы, Айдар"></div>'+
+    FQ.map(function(q,i){return '<fieldset style="border:0;padding:0;margin:0"><legend style="font-weight:600;margin-bottom:.4rem">'+(i+1)+'. '+q[0]+'</legend>'+q[1].map(function(o,j){return '<label class="check" style="border:0;padding:.2rem 0"><input type="radio" name="q'+i+'" value="'+j+'"><span>'+esc(o)+'</span></label>'}).join('')+'</fieldset>'}).join('')+
+    '<div class="row"><button class="btn" type="submit">Тексеру</button></div><div id="fm"></div></form>';
+    var fr=$('#freal');if(fr)fr.onclick=function(){embedded=true;draw()};
+    $('#ff').addEventListener('submit',function(e){
+      e.preventDefault();
+      var name=$('#fn').value.trim();var miss=0;var score=0;
+      FQ.forEach(function(q,i){var c=$('input[name=q'+i+']:checked');if(!c)miss++;else if(+c.value===q[2])score++});
+      if(!name){$('#fm').innerHTML='<div class="fb no">Аты-жөніңізді жазыңыз.</div>';return}
+      if(miss){$('#fm').innerHTML='<div class="fb no">Жауапсыз қалған сұрақ: '+miss+'.</div>';return}
+      track('тест: нәтиже',score+' / '+FQ.length);
+      $('#fm').innerHTML='<div class="fb '+(score>=8?'ok':'info')+'">'+esc(name)+', нәтижеңіз: '+score+' / '+FQ.length+' ('+Math.round(score/FQ.length*100)+'%).</div>';
+    });
+  }
+  draw();
+};
+
+/* ---------- ОҚУШЫНЫ ТІРКЕУ ЖӘНЕ БЕЛСЕНДІЛІКТІ БАҚЫЛАУ ---------- */
+/* Google Apps Script веб-қосымшасының сілтемесін осында қойыңыз: 'https://script.google.com/macros/s/.../exec'
+   Бос қалса, сайт әдеттегідей жұмыс істейді, бірақ деректер оқытушыға жіберілмейді. */
+var TRACK_URL='https://script.google.com/macros/s/AKfycbztAtU7o-0v6TcdGxHe-ULhrGI0G43wjX1t4vMcL07lVW01QcdZWQwNT408ETCGrq_S/exec';
+var SECTIONS=['poster','info','h5p','sheet','quiz','forms'];
+function student(){return store('student')}
+function viewLabel(id){var r='';VIEWS.forEach(function(v){if(v[0]===id)r=v[1]});return r||id}
+function track(event,detail){
+  var s=student();if(!s||!TRACK_URL)return;
+  var p={name:s.name,group:s.group,sid:s.sid,event:event,detail:detail||''};
+  try{fetch(TRACK_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(p)})}catch(e){}
+}
+function visitedMap(){var s=student();return s?(store('visited:'+s.sid)||{}):{}}
+function drawMe(){
+  var s=student(),m=$('#me');if(!m)return;
+  if(!s){m.innerHTML='';return}
+  var n=Object.keys(visitedMap()).length;
+  m.innerHTML='<b>'+esc(s.name)+'</b><span class="pr" title="Ашылған бөлімдер">'+n+' / '+SECTIONS.length+'</span><button type="button" id="sw">Ауыстыру</button>';
+  $('#sw').onclick=function(){store('student',null);try{localStorage.removeItem('py:student')}catch(e){}drawMe();showGate()};
+}
+function onView(id){
+  var s=student();if(!s||SECTIONS.indexOf(id)<0)return;
+  var vm=visitedMap();
+  if(!vm[id]){
+    vm[id]=1;store('visited:'+s.sid,vm);
+    track('бөлім ашты',viewLabel(id));
+    if(Object.keys(vm).length===SECTIONS.length)track('сабақ аяқталды',SECTIONS.length+' / '+SECTIONS.length+' бөлім');
+  }
+  drawMe();
+}
+function showGate(){
+  if($('#gate'))return;
+  var g=document.createElement('div');g.className='gate';g.id='gate';
+  g.innerHTML='<form class="gate-box" id="gf" novalidate><h2>Сабаққа кіру</h2>'+
+    '<p class="muted small" style="margin:0">Аты-жөніңіз бен тобыңыз оқытушыға көрінеді: кім кіргенін және қай бөлімдерді өткенін білу үшін.</p>'+
+    '<div><label for="gn">Аты-жөні</label><input type="text" id="gn" maxlength="60" autocomplete="name" placeholder="Мысалы, Айдар Серіков"></div>'+
+    '<div><label for="gg">Тобы</label><input type="text" id="gg" maxlength="30" autocomplete="off" placeholder="Мысалы, МИ-2401"></div>'+
+    '<div class="gate-err" id="ge" role="alert"></div><button class="btn" type="submit">Бастау</button></form>';
+  document.body.appendChild(g);
+  $('#gn').focus();
+  $('#gf').addEventListener('submit',function(e){
+    e.preventDefault();
+    var n=$('#gn').value.trim().replace(/\s+/g,' '),gr=$('#gg').value.trim();
+    if(n.length<3||n.indexOf(' ')<0){$('#ge').textContent='Аты-жөніңізді толық жазыңыз (тегі мен аты).';return}
+    if(!gr){$('#ge').textContent='Тобыңызды жазыңыз.';return}
+    var sid=(store('sid_'+n.toLowerCase()+'|'+gr.toLowerCase())||('s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)));
+    store('sid_'+n.toLowerCase()+'|'+gr.toLowerCase(),sid);
+    store('student',{name:n,group:gr,sid:sid});
+    g.remove();
+    track('кірді','');
+    drawMe();onView((location.hash||'#home').slice(1));
+  });
+}
+function startTracking(){
+  if(!student()){showGate();return}
+  drawMe();
+  var k='py:sess';var first=false;try{first=!sessionStorage.getItem(k);sessionStorage.setItem(k,'1')}catch(e){}
+  if(first)track('кірді','');
+  onView((location.hash||'#home').slice(1));
+}
+
+window.addEventListener('hashchange',route);
+renderAuthor();
+route();
+startTracking();
+</script>
+</body>
+</html>
